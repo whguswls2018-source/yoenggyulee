@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2025 삼성라이온즈 기록</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      background-attachment: fixed;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header img { width: 140px; }
+    h1 { font-size: 32px; color: #0033a0; margin-top: 10px; }
+
+    .search-wrap { position: relative; width: 100%; max-width: 520px; }
+    .search-box {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+      display: flex;
+      gap: 12px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #d0d0d0;
+      font-size: 16px;
+    }
+    .search-box button {
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: #0033a0;
+      color: white;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* 자동완성 */
+    #suggestBox {
+      position: absolute;
+      top: 85px;
+      width: 100%;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: none;
+      z-index: 10;
+    }
+    #suggestBox div {
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    #suggestBox div:hover {
+      background: #e9f0ff;
+    }
+
+    /* 결과 카드 */
+    #resultBox {
+      width: 100%;
+      max-width: 650px;
+      background: white;
+      padding: 24px;
+      border-radius: 18px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+      display: none;
+      margin-top: 30px;
+    }
+    #playerName {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0033a0;
+      margin-bottom: 14px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #0033a0;
+      color: white;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+    ul { list-style: none; padding: 0; margin: 0; font-size: 17px; line-height: 1.65; }
+  </style>
+</head>
+<body>
+  <header style="text-align:center; margin-bottom:30px;">
+    <img src="JVO-U42gWt9v0-EvjX000mLlkh5iAKtrQtoo-IZrWrgqHUsHBZlQ79KT8fXAt6k0iEOctHdOXLaU_NOi7zIqa0IocshrtuYVfsLLRS3y5LnU3_Ao6cqSD-44-wtW_7X0bXgKEgFL5ULvXqa9erAy3Q.svg" alt="Samsung Lions" />
+    <h1>2025 삼성라이온즈 기록 검색</h1>
+  </header>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <input id="playerInput" type="text" placeholder="선수 이름을 입력하세요" oninput="showSuggest()" />
+      <button onclick="searchPlayer()">검색</button>
+    </div>
+    <div id="suggestBox"></div>
+  </div>
+
+  <div id="resultBox">
+    <h2 id="playerName"></h2>
+    <div id="stats"></div>
+  </div>
+
+  <script>
+    /* 포지션 분류 */
+    const positions = {
+      "타자": ["김지찬","김성윤","구자욱","디아즈","최형우","김영웅","이재현","강민호","류지혁","양도근","박승규"],
+      "선발": ["후라도","가라비토","원태인","최원태","이승현(선발)"],
+      "불펜": ["이호성","배찬승","양창섭","이승민","김태훈","이승현","김재윤"]
+    };
+
+    /* 타자 기록 */
+    const hitters = {
+      "김지찬": { g:90, ab:317, avg:0.281, hit:89, hr:0, rbi:23, run:59, obp:0.364, slg:0.322, wrc:93.1, war:0.94 },
+      "김성윤": { g:127, ab:456, avg:0.331, hit:151, hr:6, rbi:61, run:92, obp:0.419, slg:0.474, wrc:146.2, war:5.50 },
+      "구자욱": { g:142, ab:529, avg:0.319, hit:169, hr:19, rbi:96, run:105, obp:0.402, slg:0.516, wrc:143.6, war:4.43 },
+      "디아즈": { g:144, ab:551, avg:0.314, hit:173, hr:50, rbi:158, run:93, obp:0.381, slg:0.644, wrc:159.7, war:5.80 },
+      "최형우": { g:133, ab:549, avg:0.307, hit:144, hr:24, rbi:86, run:74, obp:0.399, slg:0.529, wrc:157.6, war:4.37 },
+      "김영웅": { g:125, ab:446, avg:0.249, hit:111, hr:22, rbi:72, run:69, obp:0.323, slg:0.455, wrc:102.8, war:2.82 },
+      "이재현": { g:139, ab:457, avg:0.254, hit:116, hr:16, rbi:67, run:82, obp:0.360, slg:0.427, wrc:113.9, war:5.13 },
+      "강민호": { g:127, ab:412, avg:0.269, hit:111, hr:12, rbi:71, run:37, obp:0.336, slg:0.417, wrc:96.4, war:2.59 },
+      "류지혁": { g:129, ab:400, avg:0.280, hit:112, hr:1, rbi:37, run:54, obp:0.651, slg:0.323, wrc:84.1, war:1.51 },
+      "양도근": { g:116, ab:166, avg:0.259, hit:43, hr:0, rbi:16, run:23, obp:0.337, slg:0.289, wrc:74.2, war:1.32 },
+      "박승규": { g:64, ab:174, avg:0.287, hit:50, hr:6, rbi:14, run:39, obp:0.373, slg:0.420, wrc:118.9, war:1.33 }
+    };
+
+    /* 투수 기록 */
+    const pitchers = {
+      "후라도": { inn:"197.1/3", win:15, lose:8, hold:0, save:0, era:2.60, whip:1.03, war:7.67 },
+      "가라비토": { inn:"78.1/3", win:4, lose:4, hold:0, save:0, era:2.64, whip:1.19, war:2.54 },
+      "원태인": { inn:"169.2/3", win:12, lose:4, hold:0, save:0, era:3.24, whip:1.10, war:4.91 },
+      "최원태": { inn:"124.1/3", win:8, lose:7, hold:0, save:0, era:4.92, whip:1.44, war:1.73 },
+      "이승현(선발)": { inn:"101.1/3", win:4, lose:4, hold:0, save:0, era:5042, whip:1.69, war:1.39 },
+
+      "이호성": { inn:"55.1/3", win:7, lose:4, hold:3, save:9, era:6.34, whip:1.50, war:-0.03 },
+      "배찬승": { inn:"50.2/3", win:2, lose:3, hold:19, save:0, era:3.91, whip:1.66, war:0.59 },
+      "양창섭": { inn:"63", win:3, lose:3, hold:2, save:0, era:3.43, whip:1.37, war:1.04 },
+      "이승민": { inn:"64.1/3", win:3, lose:2, hold:8, save:0, era:3.78, whip:1.35, war:0.36 },
+      "김태훈": { inn:"66.1/3", win:2, lose:6, hold:19, save:2, era:4.48, whip:1.39, war:1.27 },
+      "이승현": { inn:"35.2/3", win:2, lose:1, hold:11, save:0, era:6.31, whip:1.51, war:-0.49 },
+
+      "김재윤": { inn:"57.1/3", win:4, lose:7, hold:3, save:13, era:4.99, whip:1.21, war:0.47 }
+    };
+
+    function showSuggest() {
+      const input = document.getElementById("playerInput").value.trim();
+      const box = document.getElementById("suggestBox");
+
+      if (!input) { box.style.display = "none"; return; }
+
+      const all = [...Object.keys(hitters), ...Object.keys(pitchers)];
+      const matched = all.filter(n => n.includes(input));
+
+      if (matched.length === 0) { box.style.display = "none"; return; }
+
+      box.innerHTML = matched.slice(0, 10).map(n => `<div onclick="selectSuggest('${n}')">${n}</div>`).join("");
+      box.style.display = "block";
+    }
+
+    function selectSuggest(name) {
+      document.getElementById("playerInput").value = name;
+      document.getElementById("suggestBox").style.display = "none";
+      searchPlayer();
+    }
+
+    function getPosition(name) {
+      for (const pos in positions) {
+        if (positions[pos].includes(name)) return pos;
+      }
+      return "";
+    }
+
+    function searchPlayer() {
+      const name = document.getElementById("playerInput").value.trim();
+      const resultBox = document.getElementById("resultBox");
+      const playerName = document.getElementById("playerName");
+      const stats = document.getElementById("stats");
+
+      if (!name) return;
+
+      const pos = getPosition(name);
+
+      if (hitters[name]) {
+        const p = hitters[name];
+        const ops = (p.obp + p.slg).toFixed(3);
+
+        playerName.innerHTML = `${name} <span class='tag'>${pos}</span>`;
+        stats.innerHTML = `
+          <ul>
+            <li>출장: ${p.g}</li>
+            <li>타수: ${p.ab}</li>
+            <li>타율: ${p.avg}</li>
+            <li>안타: ${p.hit}</li>
+            <li>홈런: ${p.hr}</li>
+            <li>타점: ${p.rbi}</li>
+            <li>득점: ${p.run}</li>
+            <li>출루율: ${p.obp}</li>
+            <li>장타율 / OPS: ${p.slg} / ${ops}</li>
+            <li>wRC+: ${p.wrc}</li>
+            <li>WAR: ${p.war}</li>
+          </ul>`;
+      }
+      else if (pitchers[name]) {
+        const p = pitchers[name];
+
+        playerName.innerHTML = `${name} <span class='tag'>${pos}</span>`;
+        stats.innerHTML = `
+          <ul>
+            <li>이닝: ${p.inn}</li>
+            <li>승: ${p.win}</li>
+            <li>패: ${p.lose}</li>
+            <li>홀드: ${p.hold}</li>
+            <li>세이브: ${p.save}</li>
+            <li>ERA: ${p.era}</li>
+            <li>WHIP: ${p.whip}</li>
+            <li>WAR: ${p.war}</li>
+          </ul>`;
+      }
+      else {
+        playerName.textContent = "검색 결과 없음";
+        stats.innerHTML = "해당 선수의 기록이 존재하지 않습니다.";
+      }
+
+      resultBox.style.display = "block";
+    }
+  </script>
+</body>
+</html>
